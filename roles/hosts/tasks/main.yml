@@ -11,12 +11,12 @@
   when: hosts_enabled | bool
 
 - name: Ensure static hosts entries are present
-  become: true
   ansible.builtin.lineinfile:
     path: /etc/hosts
     regexp: "^{{ item.ip | regex_escape }}\\s+"
     line: "{{ item.ip }} {{ item.names | unique | join(' ') }}"
     state: present
     mode: '0644'
+  become: true
   loop: "{{ hosts_entries }}"
   when: hosts_enabled | bool

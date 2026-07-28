@@ -1,14 +1,9 @@
 ---
 - name: Verify uv installation for managed users
-  become: true
   ansible.builtin.command:
-    argv:
-      - runuser
-      - -u
-      - "{{ item.item }}"
-      - --
-      - "{{ uv_cmd_by_user[item.item] }}"
-      - --version
+    cmd: "{{ uv_cmd_by_user[item.item] }} --version"
+  become: true
+  become_user: "{{ item.item }}"
   register: uv_version_results
   changed_when: false
   loop: "{{ uv_user_getent_results.results | selectattr('rc', 'equalto', 0) | list }}"

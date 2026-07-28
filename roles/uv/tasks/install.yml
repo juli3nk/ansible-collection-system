@@ -1,19 +1,57 @@
 ---
-- name: Remove uv binary for forced reinstall
+- name: Does ssh directory exists
+  ansible.builtin.stat:
+    path: "{{ uv_user.stdout.split(':')[5] }}/.local/bin/uv"
+  register: results
   become: true
-  ansible.builtin.file:
-    path: "{{ uv_user.stdout.split(':')[5] }}/{{ uv_binary_relative_path }}"
-    state: absent
-  when: uv_force_install | bool
 
-- name: Install uv
+- name: Create temporary directory
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: uv-install-
+  register: uv_temp_dir
+  when: not results.stat.exists
+
+- name: Create extract_dir directory structure
+  ansible.builtin.file:
+    path: "{{ uv_temp_dir.path }}/bin"
+    state: directory
+  when: not results.stat.exists
+
+- name: Download uv archive
+  ansible.builtin.get_url:
+    url: "https://releases.astral.sh/github/uv/releases/download/{{ uv_version }}/{{ uv_archive_name }}"
+    dest: "{{ uv_temp_dir.path }}/{{ uv_archive_name }}"
+    checksum: "sha256:{{ uv_checksum }}"
+    mode: '0644'
+  when: not results.stat.exists
+
+- name: Extract uv binaries
+  ansible.builtin.unarchive:
+    remote_src: yes
+    src: "{{ uv_temp_dir.path }}/{{ uv_archive_name }}"
+    dest: "{{ uv_temp_dir.path }}/bin"
+    extra_opts:
+      - --strip-components=1
+  when: not results.stat.exists
+
+- name: Copy binary to user local bin path
+  ansible.builtin.copy:
+    remote_src: yes
+    src: "{{ uv_temp_dir.path }}/bin/{{ item }}"
+    dest: "{{ uv_user.stdout.split(':')[5] }}/.local/bin/{{ item }}"
+    owner: "{{ uv_user.stdout.split(':')[0] }}"
+    group: "{{ uv_user.stdout.split(':')[0] }}"
+    mode: '0755'
+    force: false
+  loop:
+    - uv
+    - uvx
   become: true
-  ansible.builtin.shell: |
-    set -o pipefail
-    curl -LsSf {{ uv_install_script_url | quote }} | sh
-  args:
-    executable: /bin/bash
-    creates: "{{ uv_user.stdout.split(':')[5] }}/{{ uv_binary_relative_path }}"
-  environment:
-    HOME: "{{ uv_user.stdout.split(':')[5] }}"
-    UV_NO_CONFIG: "1"
+  when: not results.stat.exists
+
+- name: Clean up temporary directory
+  ansible.builtin.file:
+    path: "{{ uv_temp_dir.path }}"
+    state: absent
+  when: not results.stat.exists

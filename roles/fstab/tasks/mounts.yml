@@ -1,6 +1,5 @@
 ---
 - name: Ensure filesystem is mounted
-  become: true
   ansible.posix.mount:
     path: "{{ outer_item.path }}"
     src: "{{ outer_item.src }}"
@@ -9,3 +8,4 @@
     dump: "{{ outer_item.dump | default(omit) }}"
     passno: "{{ outer_item.passno | default(omit) }}"
     state: mounted
+  become: true

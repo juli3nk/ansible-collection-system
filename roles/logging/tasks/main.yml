@@ -39,6 +39,7 @@
       ansible.builtin.package:
         name: rsyslog
         state: present
+
     - name: Ensure logging forwarding rules are configured
       ansible.builtin.template:
         src: 'log-forward.conf.j2'

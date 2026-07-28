@@ -1,38 +1,38 @@
 ---
 - name: Ensure modules-load configuration is present
-  become: true
   ansible.builtin.template:
     src: modules-load.conf.j2
     dest: "{{ kernel_modules_load_file }}"
     owner: root
     group: root
     mode: '0644'
+  become: true
   when:
     - kernel_modules_enabled | bool
     - kernel_modules | length > 0
 
 - name: Ensure modules-load configuration is absent when disabled
-  become: true
   ansible.builtin.file:
     path: "{{ kernel_modules_load_file }}"
     state: absent
+  become: true
   when: not (kernel_modules_enabled | bool)
 
 - name: Load kernel modules now
-  become: true
   community.general.modprobe:
     name: "{{ item }}"
     state: present
+  become: true
   loop: "{{ kernel_modules }}"
   when:
     - kernel_modules_enabled | bool
     - kernel_modules | length > 0
 
 - name: Unload kernel modules when disabled
-  become: true
   community.general.modprobe:
     name: "{{ item }}"
     state: absent
+  become: true
   loop: "{{ kernel_modules }}"
   when:
     - not (kernel_modules_enabled | bool)

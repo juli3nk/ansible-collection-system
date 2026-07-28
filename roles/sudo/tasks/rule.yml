@@ -1,6 +1,5 @@
 ---
 - name: "Apply sudoers rule: {{ sudo_rule.name }}"
-  become: true
   ansible.builtin.template:
     src: sudoers_rule.j2
     dest: "{{ sudo_rules_dir }}/ansible_{{ sudo_rule.name }}"
@@ -8,11 +7,12 @@
     group: root
     mode: '0440'
     validate: "{{ sudo_visudo_path }} -cf %s"
+  become: true
   when: not (sudo_rule.absent | default(false))
 
 - name: "Remove sudoers rule: {{ sudo_rule.name }}"
-  become: true
   ansible.builtin.file:
     path: "{{ sudo_rules_dir }}/ansible_{{ sudo_rule.name }}"
     state: absent
+  become: true
   when: sudo_rule.absent | default(false)

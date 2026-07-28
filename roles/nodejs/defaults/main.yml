@@ -11,3 +11,5 @@ nodejs_apt_pin_file: /etc/apt/preferences.d/nodejs
 nodejs_apt_pin_package: nodejs
 nodejs_apt_pin_origin: deb.nodesource.com
 nodejs_apt_pin_priority: 600
+
+nodejs_install_pnpm: false

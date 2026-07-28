@@ -57,11 +57,11 @@
         update_cache: "{{ nodejs_apt_repository_result is changed }}"
 
 - name: Ensure optional Node.js build tools are installed
-  become: true
-  ansible.builtin.apt:
+  ansible.builtin.package:
     name:
       - build-essential
       - python3
       - cmake
     state: present
+  become: true
   when: nodejs_setup_build_tools | bool

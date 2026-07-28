@@ -3,15 +3,17 @@
   ansible.builtin.assert:
     that:
       - uv_users | length > 0
-      - uv_install_script_url | length > 0
+      - uv_arch | length > 0
+      - uv_version | length > 0
+      - uv_checksum | length > 0
     fail_msg: >-
       uv_users and uv_install_script_url must be set to install uv.
 
 - name: Gather installed package facts
-  become: true
   ansible.builtin.package_facts:
     manager: auto
-  when: ansible_facts.os_family == 'Debian'
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
 
 - name: Assert uv prerequisites are installed by package role
   ansible.builtin.assert:
@@ -24,9 +26,9 @@
   when: ansible_facts.os_family == 'Debian'
 
 - name: Check uv users exist
-  become: true
   ansible.builtin.command:
     cmd: "getent passwd {{ item }}"
+  become: true
   register: uv_user_getent_results
   changed_when: false
   failed_when: false

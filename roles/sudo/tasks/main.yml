@@ -1,6 +1,5 @@
 ---
 - name: Configure sudo timestamp timeout
-  become: true
   ansible.builtin.copy:
     dest: "{{ sudo_timeout_rule_path }}"
     owner: root
@@ -8,6 +7,7 @@
     mode: '0440'
     validate: "{{ sudo_visudo_path }} -cf %s"
     content: "Defaults timestamp_timeout={{ sudo_timestamp_timeout }}\n"
+  become: true
   when: sudo_timestamp_timeout is not none
 
 - name: Manage sudoers rules
@@ -18,17 +18,16 @@
     label: "{{ sudo_rule.name }}"
 
 - name: Remove unmanaged sudoers files
+  become: true
   when: sudo_rules_cleanup | bool
   block:
     - name: Find existing managed sudoers files
-      become: true
       ansible.builtin.find:
         paths: "{{ sudo_rules_dir }}"
         patterns: "ansible_*"
       register: sudo_existing_files
 
     - name: Remove unmanaged sudoers files
-      become: true
       ansible.builtin.file:
         path: "{{ item.path }}"
         state: absent

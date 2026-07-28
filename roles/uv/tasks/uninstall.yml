@@ -1,0 +1,10 @@
+---
+- name: Remove uv binary for forced reinstall
+  ansible.builtin.file:
+    path: "{{ uv_user.stdout.split(':')[5] }}/.local/bin/{{ item }}"
+    state: absent
+  become: true
+  loop:
+    - uv
+    - uvx
+  when: uv_force_install | bool

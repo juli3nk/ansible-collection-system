@@ -1,11 +1,11 @@
 ---
 - name: Ensure Chrony service is stopped
-  when: time_backend != 'chrony'
   ansible.builtin.systemd:
     name: "{{ time_chrony_service }}"
     enabled: false
     state: stopped
-    ignore_errors: true
+  ignore_errors: true
+  when: time_backend != 'chrony'
 
 - name: Ensure Chrony package is present
   ansible.builtin.package:

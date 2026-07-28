@@ -1,15 +1,14 @@
 ---
 - name: Create directory for APT keyrings
-  become: true
   ansible.builtin.file:
     path: /etc/apt/keyrings
     state: directory
     owner: root
     group: root
     mode: '0755'
+  become: true
 
 - name: Install default packages
-  become: true
   ansible.builtin.apt:
     pkg:
       # Editors
@@ -42,6 +41,7 @@
       - procps
       - psmisc
       # System utilities
+      - acl
       - apt-transport-https
       - tmux
       - tree
@@ -54,17 +54,18 @@
       - lsb-release
     state: present
     update_cache: true
+  become: true
 
 - name: Ensure additional packages are installed
-  become: true
-  ansible.builtin.apt:
-    pkg: "{{ package_additional }}"
+  ansible.builtin.package:
+    name: "{{ package_additional }}"
     state: present
+  become: true
   when: package_additional | length > 0
 
 - name: Uninstall packages
-  become: true
-  ansible.builtin.apt:
-    pkg: "{{ package_remove }}"
+  ansible.builtin.package:
+    name: "{{ package_remove }}"
     state: absent
+  become: true
   when: package_remove | length > 0

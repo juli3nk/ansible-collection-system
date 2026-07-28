@@ -21,6 +21,10 @@ identity_users: []
 #   groups: testgroup1,testgroup2
 #   uid: 987
 #   shell: /bin/bash
+#   dot_directories:
+#     config: true
+#     local_bin: true
+#     local_share: true
 #   authorized:
 #     - gitrepo_username: 'testuser'
 #   linger: true

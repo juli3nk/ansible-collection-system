@@ -1,13 +1,13 @@
 ---
 - name: Update SSH server configuration
-  become: true
   ansible.builtin.lineinfile:
     dest: "{{ ssh_sshd_config_path }}"
     regexp: "{{ item.regexp }}"
     line: "{{ item.line }}"
     state: present
-    validate: 'sshd -T -f %s'
+    validate: '/usr/sbin/sshd -T -f %s'
     mode: '0644'
+  become: true
   loop:
     - regexp: "^ChallengeResponseAuthentication"
       line: "ChallengeResponseAuthentication {{ ssh_sshd_challenge_response_auth }}"
@@ -69,27 +69,13 @@
           ssh_sshd_allow_users
           if (ssh_sshd_allow_users | length > 0)
           else (
-            identity_users | default([])
+            identity_users_effective | default([])
             | selectattr('ssh', 'equalto', true)
             | map(attribute='name')
             | list
           )
         )
       }}
-
-- name: Add configured users allowed to connect over ssh
-  ansible.builtin.lineinfile:
-    dest: "{{ ssh_sshd_config_path }}"
-    regexp: '^AllowUsers'
-    line: "AllowUsers {{ ssh_enabled_users | join(' ') }}"
-    state: present
-    create: true
-    validate: 'sshd -T -f %s'
-    mode: '0644'
-  when:
-    - ssh_sshd_allow_users_manage | bool
-    - ssh_enabled_users | length > 0
-  notify: Reload ssh
 
 - name: Fail if AllowUsers management enabled but no users defined
   ansible.builtin.fail:
@@ -98,8 +84,24 @@
     - ssh_sshd_allow_users_manage | bool
     - ssh_enabled_users | length == 0
 
+- name: Add configured users allowed to connect over ssh
+  ansible.builtin.lineinfile:
+    dest: "{{ ssh_sshd_config_path }}"
+    regexp: '^AllowUsers'
+    line: "AllowUsers {{ ssh_enabled_users | join(' ') }}"
+    state: present
+    create: true
+    validate: '/usr/sbin/sshd -T -f %s'
+    mode: '0644'
+  become: true
+  when:
+    - ssh_sshd_allow_users_manage | bool
+    - ssh_enabled_users | length > 0
+  notify: Reload ssh
+
 - name: Ensure SSH daemon is enabled and running
   ansible.builtin.service:
     name: "{{ ssh_sshd_name }}"
     enabled: true
     state: "{{ ssh_sshd_state }}"
+  become: true

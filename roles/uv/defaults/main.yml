@@ -2,9 +2,6 @@
 # Users that should have uv installed under ~/.local/bin/uv
 uv_users: []
 
-uv_install_script_url: 'https://astral.sh/uv/install.sh'
-uv_binary_relative_path: '.local/bin/uv'
-
 # Set to true to remove and reinstall uv on each managed user.
 uv_force_install: false
 
@@ -12,6 +9,12 @@ uv_force_install: false
 uv_prerequisite_packages:
   - ca-certificates
   - curl
+
+uv_arch: 'x86_64-unknown-linux-gnu'
+uv_version: '0.11.33'
+uv_checksum: 'aa9fca823c03289fb6e3460b3dc864f3ea895cafaf9b99247701a67b17d1b018'
+
+uv_archive_name: "uv-{{ uv_arch }}.tar.gz"
 
 # When set, publishes host fact uv_cmd for downstream roles (e.g. hermes).
 # If empty and uv_users has exactly one entry, that user is used automatically.

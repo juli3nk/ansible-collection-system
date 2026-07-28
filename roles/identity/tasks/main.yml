@@ -24,6 +24,8 @@
         )
         else (identity_users | default([]))
       }}
+  tags:
+    - always
 
 - name: Manage admin group from effective identity users
   when: identity_manage_admin_group | bool

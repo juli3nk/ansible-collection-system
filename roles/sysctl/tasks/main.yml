@@ -15,18 +15,18 @@
       }}
 
 - name: Ensure sysctl configuration is present
-  become: true
   ansible.builtin.template:
     src: sysctl.conf.j2
     dest: "{{ sysctl_config_file }}"
     owner: root
     group: root
     mode: '0644'
+  become: true
   register: sysctl_config_result
 
 - name: Reload sysctl configuration
-  become: true
   ansible.builtin.command:
     cmd: sysctl --system
+  become: true
   changed_when: sysctl_config_result.changed
   when: sysctl_reload | bool

@@ -2,7 +2,6 @@
 - name: Disable network management services
   block:
     - name: Ensure NetworkManager service is disabled
-      become: true
       ansible.builtin.systemd:
         name: "{{ network_networkmanager_service }}"
         enabled: false
@@ -12,7 +11,6 @@
         - network_nm_service_exists | default(false)
 
     - name: Ensure systemd-networkd service is disabled
-      become: true
       ansible.builtin.systemd:
         name: "{{ network_systemd_networkd_service }}"
         enabled: false
@@ -22,7 +20,6 @@
         - network_networkd_service_exists | default(false)
 
     - name: Ensure systemd-networkd-wait-online service is disabled
-      become: true
       ansible.builtin.systemd:
         name: "{{ network_systemd_networkd_wait_online_service }}"
         enabled: false
@@ -30,6 +27,7 @@
       when:
         - network_manage_services
         - network_networkd_wait_online_service_exists | default(false)
+  become: true
 
 - name: Build static bridge member interface names
   ansible.builtin.set_fact:
@@ -103,7 +101,7 @@
     - name: Ensure ifupdown package is present
       become: true
       ansible.builtin.package:
-        pkg: "{{ network_debian_static_package }}"
+        name: "{{ network_debian_static_package }}"
         state: present
       when: network_manage_packages | bool
 

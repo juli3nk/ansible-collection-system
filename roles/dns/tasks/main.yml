@@ -16,14 +16,12 @@
   when: dns_mode == 'resolved'
   block:
     - name: Ensure systemd-resolved package is present
-      become: true
       ansible.builtin.apt:
         update_cache: true
         name: 'systemd-resolved'
         state: present
 
     - name: Ensure systemd-resolved configuration is present
-      become: true
       ansible.builtin.template:
         src: resolved.conf.j2
         dest: "{{ dns_resolved_config_path }}"
@@ -33,31 +31,29 @@
       notify: Restart systemd-resolved
 
     - name: Ensure systemd-resolved is enabled and running
-      become: true
       ansible.builtin.systemd:
         name: "{{ dns_resolved_service }}"
         enabled: true
         state: started
 
     - name: Ensure /etc/resolv.conf points to systemd-resolved stub
-      become: true
       ansible.builtin.file:
         src: /run/systemd/resolve/stub-resolv.conf
         dest: "{{ dns_static_resolv_conf_path }}"
         state: link
         force: true
+  become: true
 
 - name: Ensure systemd-resolved is disabled
-  become: true
   ansible.builtin.systemd:
     name: "{{ dns_resolved_service }}"
     enabled: false
     state: stopped
+  become: true
   when: dns_mode in ['static', 'dhcp']
   ignore_errors: true
 
 - name: Remove systemd-resolved symlink if present
-  become: true
   block:
     - name: Check /etc/resolv.conf current state
       ansible.builtin.stat:
@@ -69,16 +65,17 @@
         path: "{{ dns_static_resolv_conf_path }}"
         state: absent
       when: dns_resolv_conf_stat.stat.islnk | default(false)
+  become: true
   when: dns_mode in ['static', 'dhcp']
 
 - name: Configure static resolver
   when: dns_mode == 'static'
   block:
     - name: Ensure static /etc/resolv.conf is present
-      become: true
       ansible.builtin.template:
         src: resolv.conf.j2
         dest: "{{ dns_static_resolv_conf_path }}"
         owner: root
         group: root
         mode: '0644'
+  become: true

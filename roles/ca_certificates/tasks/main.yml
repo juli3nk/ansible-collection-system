@@ -6,11 +6,11 @@
 
 - name: Ensure custom certificate authority files are present
   ansible.builtin.get_url:
+    url: "{{ item.url }}"
     dest: "{{ ca_certificates_ca_path }}/{{ item.name }}"
     group: 'root'
     owner: 'root'
     mode: '0444'
-    url: "{{ item.url }}"
   loop: "{{ ca_certificates_certauth }}"
   notify: Update trusted certificate authorities
   when:

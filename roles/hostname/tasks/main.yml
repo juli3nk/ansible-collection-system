@@ -7,13 +7,11 @@
     fail_msg: 'hostname_name and hostname_hosts_ip must be defined.'
 
 - name: Set system hostname
-  become: true
   ansible.builtin.hostname:
     name: "{{ hostname_name }}"
+  become: true
 
 - name: Ensure hostname entry exists in /etc/hosts
-  become: true
-  when: hostname_manage_etc_hosts | bool
   block:
     - name: Build /etc/hosts hostname entries
       ansible.builtin.set_fact:
@@ -33,3 +31,5 @@
         line: "{{ hostname_hosts_ip }} {{ hostname_hosts_entries | join(' ') }}"
         state: present
         mode: '0644'
+  become: true
+  when: hostname_manage_etc_hosts | bool
