@@ -40,6 +40,7 @@
           }}
 
     - name: Ensure admin group is present when required by users
+      become: true
       ansible.builtin.group:
         name: "{{ identity_admin_group_name }}"
         state: present

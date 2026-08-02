@@ -9,6 +9,7 @@
   when: outer_item.password is defined
 
 - name: Ensure specified users are present
+  become: true
   ansible.builtin.user:
     append: true
     name: "{{ outer_item.name }}"
@@ -47,6 +48,7 @@
   when: outer_item.create
 
 - name: Force password change on first login
+  become: true
   ansible.builtin.command: "chage -d 0 {{ outer_item.name }}"
   changed_when: false
   when:
@@ -59,6 +61,7 @@
     - outer_item.create_home | default(true) | bool
   block:
     - name: Get user info
+      become: true
       ansible.builtin.getent:
         database: 'passwd'
         key: "{{ outer_item.name }}"
@@ -67,6 +70,7 @@
         path: "{{ ansible_facts.getent_passwd[outer_item.name][4] }}/.ssh"
       register: results
     - name: Create ssh directory
+      become: true
       ansible.builtin.file:
         path: "{{ ansible_facts.getent_passwd[outer_item.name][4] }}/.ssh"
         state: directory
@@ -76,6 +80,7 @@
       when: not results.stat.exists
 
 - name: Ensure authorized_keys are managed
+  become: true
   ansible.posix.authorized_key:
     user: "{{ outer_item.name }}"
     key: "{{ lookup('url', identity_gitrepo_url ~ '/' ~ item.gitrepo_username ~ '.keys', split_lines=False) }}"
@@ -94,6 +99,7 @@
     - outer_item.admin
   block:
     - name: Check admin group exists
+      become: true
       ansible.builtin.command: "getent group {{ identity_admin_group_name }}"
       register: identity_admin_group_check
       changed_when: false
@@ -108,6 +114,7 @@
           Create it (for example via identity_groups) before setting users with admin=true.
 
     - name: Add user to admin group
+      become: true
       ansible.builtin.user:
         name: "{{ outer_item.name }}"
         groups: "{{ identity_admin_group_name }}"
@@ -119,18 +126,21 @@
     - outer_item.linger | default(false) | bool
   block:
     - name: Check if lingering is enabled
+      become: true
       ansible.builtin.command: "loginctl show-user {{ outer_item.name }} -p Linger"
       register: lingering_check
       changed_when: false
       failed_when: false
 
     - name: Enable lingering if not enabled
+      become: true
       ansible.builtin.command: "loginctl enable-linger {{ outer_item.name }}"
       changed_when: false
       when:
         - lingering_check.stdout != 'Linger=yes'
 
     - name: Disable lingering if enabled
+      become: true
       ansible.builtin.command: "loginctl disable-linger {{ outer_item.name }}"
       changed_when: false
       when:
