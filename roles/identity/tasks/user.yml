@@ -50,7 +50,6 @@
 - name: Force password change on first login
   become: true
   ansible.builtin.command: "chage -d 0 {{ outer_item.name }}"
-  changed_when: false
   when:
     - (outer_item.password_force_change | default(false) | bool)
       or (outer_item.password_from_username | default(false) | bool)
@@ -130,19 +129,16 @@
       ansible.builtin.command: "loginctl show-user {{ outer_item.name }} -p Linger"
       register: lingering_check
       changed_when: false
-      failed_when: false
 
     - name: Enable lingering if not enabled
       become: true
       ansible.builtin.command: "loginctl enable-linger {{ outer_item.name }}"
-      changed_when: false
       when:
         - lingering_check.stdout != 'Linger=yes'
 
     - name: Disable lingering if enabled
       become: true
       ansible.builtin.command: "loginctl disable-linger {{ outer_item.name }}"
-      changed_when: false
       when:
         - lingering_check.stdout == 'Linger=yes'
         - not outer_item.linger | default(false) | bool

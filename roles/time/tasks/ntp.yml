@@ -22,7 +22,6 @@
     state: started
     enabled: true
   when: time_ntp_enabled | bool
-  ignore_errors: "{{ ansible_check_mode }}"
 
 - name: Ensure Chrony is stopped and disabled as configured
   become: true
@@ -31,4 +30,3 @@
     state: stopped
     enabled: false
   when: not (time_ntp_enabled | bool)
-  ignore_errors: "{{ ansible_check_mode }}"
