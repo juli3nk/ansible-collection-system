@@ -23,6 +23,11 @@
     group: root
     mode: '0644'
   register: sysctl_config_result
+  notify: Reload sysctl
+
+- name: Flush sysctl handlers when config changed
+  ansible.builtin.meta: flush_handlers
+  when: sysctl_config_result.changed | default(false)
 
 - name: Reload sysctl configuration
   become: true
@@ -30,4 +35,4 @@
   changed_when: true
   when:
     - sysctl_reload
-    - sysctl_config_result.changed
+    - not (sysctl_config_result.changed | default(false))
