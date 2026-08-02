@@ -1,11 +1,13 @@
 ---
 - name: Ensure SSH daemon is enabled and running
+  become: true
   ansible.builtin.service:
     name: "{{ ssh_sshd_name }}"
     enabled: true
     state: "{{ ssh_sshd_state }}"
 
 - name: Update SSH server configuration
+  become: true
   ansible.builtin.lineinfile:
     dest: "{{ ssh_sshd_config_path }}"
     regexp: "{{ item.regexp }}"
@@ -83,6 +85,7 @@
       }}
 
 - name: Add configured users allowed to connect over ssh
+  become: true
   ansible.builtin.lineinfile:
     dest: "{{ ssh_sshd_config_path }}"
     regexp: '^AllowUsers'

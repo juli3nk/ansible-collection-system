@@ -1,11 +1,13 @@
 ---
 - name: Install disk Linux utils
+  become: true
   ansible.builtin.apt:
     pkg: parted
     state: present
     update_cache: true
 
 - name: Create partition on additional disk
+  become: true
   community.general.parted:
     device: "{{ outer_item.device }}"
     label: "{{ outer_item.part_label }}"

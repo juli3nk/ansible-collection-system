@@ -1,11 +1,13 @@
 ---
 - name: Restart chrony
+  become: true
   ansible.builtin.service:
     name: "{{ time_ntp_service }}"
     state: restarted
   when: time_ntp_enabled | bool
 
 - name: Restart timesyncd
+  become: true
   ansible.builtin.service:
     name: "{{ time_timesyncd_service }}"
     state: restarted

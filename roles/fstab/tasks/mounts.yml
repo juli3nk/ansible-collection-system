@@ -1,5 +1,6 @@
 ---
 - name: Ensure mountpoint folder exists
+  become: true
   block:
     - name: Does mountpoint exists
       ansible.builtin.stat:
@@ -15,6 +16,7 @@
       when: not results.stat.exists
 
 - name: Ensure filesystem are mounted
+  become: true
   ansible.posix.mount:
     path: "{{ outer_item.path }}"
     src: "{{ outer_item.src }}"

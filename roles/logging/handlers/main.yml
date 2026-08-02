@@ -1,5 +1,6 @@
 ---
 - name: Restart Journal
+  become: true
   ansible.builtin.service:
     name: "{{ item }}"
     enabled: true
@@ -7,6 +8,7 @@
   loop: "{{ logging_journal_services }}"
 
 - name: Restart Syslog
+  become: true
   ansible.builtin.service:
     name: rsyslog
     state: restarted

@@ -1,5 +1,6 @@
 ---
 - name: Create filesystem in partition
+  become: true
   community.general.filesystem:
     dev: "{{ outer_item.device }}"
     fstype: "{{ outer_item.fs_type }}"

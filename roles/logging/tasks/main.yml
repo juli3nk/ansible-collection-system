@@ -1,5 +1,6 @@
 ---
 - name: Ensure Journal daemons are enabled and running
+  become: true
   ansible.builtin.service:
     name: "{{ item }}"
     enabled: true
@@ -7,6 +8,7 @@
   loop: "{{ logging_journal_services }}"
 
 - name: Ensure Journal configuration
+  become: true
   ansible.builtin.lineinfile:
     dest: "{{ logging_journal_config_path }}"
     regexp: "{{ item.regexp }}"
@@ -36,10 +38,12 @@
   when: logging_logging_rules | length > 0
   block:
     - name: Ensure logging package is installed
+      become: true
       ansible.builtin.package:
         name: rsyslog
         state: present
     - name: Ensure logging forwarding rules are configured
+      become: true
       ansible.builtin.template:
         src: 'log-forward.conf.j2'
         dest: '/etc/rsyslog.d/log-forward.conf'

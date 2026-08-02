@@ -1,10 +1,12 @@
 ---
 - name: Install CA certificate package
+  become: true
   ansible.builtin.package:
     name: ca-certificates
     state: present
 
 - name: Ensure custom certificate authority files are present
+  become: true
   ansible.builtin.get_url:
     dest: "{{ ca_certificates_ca_path }}/{{ item.name }}"
     group: 'root'

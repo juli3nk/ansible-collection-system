@@ -1,5 +1,6 @@
 ---
 - name: Get a list of devices not partitioned
+  become: true
   ansible.builtin.shell:
     cmd: |
       set -o pipefail

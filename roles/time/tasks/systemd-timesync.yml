@@ -1,10 +1,12 @@
 ---
 - name: Ensure that the systemd-timesyncd package is present
+  become: true
   ansible.builtin.package:
     name: "{{ time_timesyncd_package }}"
     state: present
 
 - name: Configure time synchronization settings
+  become: true
   ansible.builtin.lineinfile:
     dest: /etc/systemd/timesyncd.conf
     regexp: "{{ item.regexp }}"
@@ -28,6 +30,7 @@
     - Restart timesyncd
 
 - name: Disable systemd-timesyncd if it's running but chrony is enabled
+  become: true
   ansible.builtin.service:
     name: systemd-timesyncd.service
     enabled: false
