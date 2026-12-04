@@ -1,0 +1,22 @@
+---
+- name: Validate nftables role configuration
+  ansible.builtin.assert:
+    that:
+      - nftables_enabled is boolean
+      - nftables_package | length > 0
+      - nftables_service | length > 0
+      - nftables_config_file | length > 0
+      - nftables_input_policy in ['accept', 'drop']
+      - nftables_forward_policy in ['accept', 'drop']
+      - nftables_output_policy in ['accept', 'drop']
+      - nftables_allowed_tcp_ports is sequence
+      - nftables_allowed_udp_ports is sequence
+      - nftables_allowed_tcp_ports | reject('integer') | list | length == 0
+      - nftables_allowed_udp_ports | reject('integer') | list | length == 0
+      - nftables_allowed_tcp_ports | select('lt', 1) | list | length == 0
+      - nftables_allowed_tcp_ports | select('gt', 65535) | list | length == 0
+      - nftables_allowed_udp_ports | select('lt', 1) | list | length == 0
+      - nftables_allowed_udp_ports | select('gt', 65535) | list | length == 0
+    fail_msg: >-
+      Invalid nftables configuration. Check that policies are 'accept' or 'drop',
+      and that allowed ports are integers between 1 and 65535.

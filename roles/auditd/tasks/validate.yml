@@ -1,0 +1,25 @@
+---
+- name: Validate auditd role configuration
+  ansible.builtin.assert:
+    that:
+      - auditd_enabled is boolean
+      - auditd_package | length > 0
+      - auditd_service | length > 0
+      - auditd_config_file | length > 0
+      - auditd_rules_file | length > 0
+      - auditd_max_log_file | int > 0
+      - auditd_max_log_file_action in ['ignore', 'syslog', 'suspend', 'rotate', 'keep_logs']
+      - auditd_space_left | int >= 0
+      - auditd_space_left | int <= 100
+      - auditd_admin_space_left | int >= 0
+      - auditd_admin_space_left | int <= 100
+      - auditd_rules is sequence
+      - auditd_rules | reject('string') | list | length == 0
+      - auditd_rules | length > 0
+      - auditd_rules[0] == '-D'
+      - (auditd_rules | select('match', '^-e\\s+2$') | list | length == 0) or
+        (auditd_rules[-1] | regex_search('^-e\\s+2$'))
+    fail_msg: >-
+      Invalid auditd configuration. Check that log thresholds and action are valid,
+      that auditd_rules is a non-empty list of strings starting with '-D',
+      and that '-e 2' (immutable mode), if used, is the last rule.

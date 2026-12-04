@@ -9,10 +9,12 @@
   ansible.builtin.package:
     name: "{{ time_tzdata_package }}"
     state: present
+  become: true
 
 - name: Set timezone
   community.general.timezone:
     name: "{{ time_timezone }}"
+  become: true
 
 - name: Remove other time synchronization packages if present
   ansible.builtin.package:

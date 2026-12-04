@@ -1,12 +1,6 @@
 ---
-- name: Ensure auditd is stopped and disabled before removal
-  ansible.builtin.systemd:
-    name: "{{ auditd_service }}"
-    enabled: false
-    state: stopped
-  become: true
-  when: not auditd_enabled | bool
-  ignore_errors: true
+- name: Validate auditd role configuration
+  ansible.builtin.import_tasks: validate.yml
 
 - name: Ensure auditd package state matches auditd_enabled
   ansible.builtin.package:
@@ -15,6 +9,7 @@
   become: true
 
 - name: Configure and run auditd
+  when: auditd_enabled | bool
   block:
     - name: Ensure auditd configuration is present
       ansible.builtin.template:
@@ -33,13 +28,76 @@
         group: root
         mode: '0640'
       notify: Restart auditd
-  become: true
-  when: auditd_enabled | bool
+
+    - name: Determine whether auditd service is already running
+      ansible.builtin.systemd:
+        name: "{{ auditd_service }}"
+      register: auditd_service_status
+      changed_when: false
+
+    - name: Start auditd temporarily for rule validation
+      ansible.builtin.systemd:
+        name: "{{ auditd_service }}"
+        state: started
+      register: auditd_started_for_validation
+      changed_when: true
+      when: auditd_service_status.status.ActiveState | default('inactive') != 'active'
+
+    - name: Create temporary rules file for validation without immutable flag
+      ansible.builtin.copy:
+        dest: /tmp/auditd-ansible-validate.rules
+        content: |
+          {% for rule in auditd_rules %}
+          {% if not (rule | regex_search('^-e\s+2$')) %}
+          {{ rule }}
+          {% endif %}
+          {% endfor %}
+        owner: root
+        group: root
+        mode: '0640'
+      changed_when: false
+
+    - name: Validate auditd rules syntax with auditctl
+      ansible.builtin.command:
+        cmd: "auditctl -R /tmp/auditd-ansible-validate.rules"
+      changed_when: false
+
+    - name: Clear rules loaded during validation
+      ansible.builtin.command:
+        cmd: "auditctl -D"
+      changed_when: false
+
+    - name: Remove temporary rules file
+      ansible.builtin.file:
+        path: /tmp/auditd-ansible-validate.rules
+        state: absent
+      changed_when: false
+
+    - name: Stop auditd if it was started only for validation
+      ansible.builtin.systemd:
+        name: "{{ auditd_service }}"
+        state: stopped
+      when:
+        - auditd_started_for_validation is defined
+        - auditd_started_for_validation.changed | default(false)
+
+    - name: Flush handlers to restart auditd immediately with final configuration
+      ansible.builtin.meta: flush_handlers
 
 - name: Ensure auditd service is enabled and running
   ansible.builtin.systemd:
     name: "{{ auditd_service }}"
     enabled: true
     state: started
+    daemon_reload: true
   become: true
   when: auditd_enabled | bool
+
+- name: Ensure auditd service is stopped and disabled
+  ansible.builtin.systemd:
+    name: "{{ auditd_service }}"
+    enabled: false
+    state: stopped
+  become: true
+  when: not auditd_enabled | bool
+  ignore_errors: true

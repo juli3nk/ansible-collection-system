@@ -1,9 +1,11 @@
 ---
-- name: Ensure nftables service is enabled and running
-  ansible.builtin.systemd:
-    name: "{{ nftables_service }}"
-    enabled: "{{ nftables_enabled | bool }}"
-    state: "{{ 'started' if nftables_enabled | bool else 'stopped' }}"
+- name: Validate nftables role configuration
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Ensure nftables package state matches nftables_enabled
+  ansible.builtin.package:
+    name: "{{ nftables_package }}"
+    state: "{{ 'present' if nftables_enabled | bool else 'absent' }}"
   become: true
 
 - name: Ensure nftables configuration is present
@@ -24,8 +26,27 @@
   become: true
   when: not nftables_enabled | bool
 
-- name: Ensure nftables packages are installed
-  ansible.builtin.package:
-    name: "{{ [nftables_package] + ([nftables_iptables_package] if nftables_install_iptables_compat else []) }}"
-    state: "{{ 'present' if nftables_enabled | bool else 'absent' }}"
+- name: Validate nftables configuration file
+  ansible.builtin.command:
+    cmd: "nft -c -f {{ nftables_config_file }}"
   become: true
+  changed_when: false
+  when: nftables_enabled | bool
+
+- name: Ensure nftables service is enabled and running
+  ansible.builtin.systemd:
+    name: "{{ nftables_service }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  when: nftables_enabled | bool
+
+- name: Ensure nftables service is stopped and disabled
+  ansible.builtin.systemd:
+    name: "{{ nftables_service }}"
+    enabled: false
+    state: stopped
+  become: true
+  when: not nftables_enabled | bool
+  ignore_errors: true

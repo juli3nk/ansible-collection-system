@@ -1,6 +1,7 @@
 ---
 - name: Restart nftables
   become: true
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: "{{ nftables_service }}"
     state: restarted
+    daemon_reload: true

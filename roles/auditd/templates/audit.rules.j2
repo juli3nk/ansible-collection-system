@@ -1,11 +1,5 @@
-## First rule - delete all
--D
+{{ ansible_managed | comment }}
 
-## Buffer the events
--b 8192
-
-## Set failure mode (1=printk, 2=panic)
--f 1
-
-## Make the configuration immutable
--e 2
+{% for rule in auditd_rules %}
+{{ rule }}
+{% endfor %}

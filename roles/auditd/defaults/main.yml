@@ -9,3 +9,9 @@ auditd_max_log_file: 8
 auditd_max_log_file_action: rotate
 auditd_space_left: 75
 auditd_admin_space_left: 50
+
+auditd_rules:
+  - "-D"
+  - "-b 8192"
+  - "-f 1"
+  - "-e 2"

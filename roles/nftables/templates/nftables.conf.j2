@@ -4,7 +4,7 @@ flush ruleset
 
 table inet filter {
   chain input {
-    type filter hook input priority 0;
+    type filter hook input priority filter;
     policy {{ nftables_input_policy }};
 
 {% if nftables_allow_loopback %}
@@ -26,12 +26,12 @@ table inet filter {
   }
 
   chain forward {
-    type filter hook forward priority 0;
+    type filter hook forward priority filter;
     policy {{ nftables_forward_policy }};
   }
 
   chain output {
-    type filter hook output priority 0;
+    type filter hook output priority filter;
     policy {{ nftables_output_policy }};
   }
 }
